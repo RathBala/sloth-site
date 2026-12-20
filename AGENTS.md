@@ -97,3 +97,15 @@ copywriting skill supplies examples and its pre-writing checklist.
 - Do not create, update, or commit `package-lock.json`; it is ignored because duplicate lockfiles create duplicate Dependabot alerts and unclear dependency state.
 - Dependency security fixes should prefer low-risk Yarn changes first: lockfile-only updates, patch/minor devDependency updates, or targeted `resolutions` for patched transitive development dependencies.
 - Do not merge major upgrades, runtime dependency upgrades, source-code changes, or build-system rewrites as part of automated dependency-security maintenance without human review.
+
+## Local verification before pushing
+
+Review and install the hook once per clone with `./checks/verify --install`.
+Run `./checks/verify focused` for quick feedback, `./checks/verify` for outgoing
+changes or `./checks/verify full` for all automated checks. Run from the root
+after installing dependencies. Commit the same files you tested. A focused
+pass cannot authorise a push. A changed base or changed contents require a
+new result. Use `--base <revision>` for a different remote target. Test the
+hook against a disposable local remote with `python3 checks/push_test.py`.
+
+Focused checks repository hygiene and copy. The wider checks add formatting, types, tracking and public-site checks. Site changes and full verification also check the published CLI against the npm registry and compile CSS to temporary output. Keep the release build and visual review above. The worktree push helper runs the verifier after rebasing.

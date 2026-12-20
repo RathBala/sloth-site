@@ -4,7 +4,6 @@ set -euo pipefail
 remote="origin"
 branch="main"
 dry_run=0
-skip_verify=0
 
 usage() {
   cat <<'EOF'
@@ -14,7 +13,6 @@ Safely push the current committed HEAD from a Codex detached worktree to main.
 
 Options:
   --dry-run       Fetch, rebase if needed, and verify without pushing
-  --skip-verify   Skip yarn/git verification commands
   --remote NAME   Remote to push to (default: origin)
   --branch NAME   Branch to push to (default: main)
   -h, --help      Show this help
@@ -25,10 +23,6 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run)
       dry_run=1
-      shift
-      ;;
-    --skip-verify)
-      skip_verify=1
       shift
       ;;
     --remote)
@@ -107,14 +101,8 @@ if [[ "$behind" != "0" ]]; then
   exit 1
 fi
 
-if [[ "$skip_verify" == "0" ]]; then
-  echo "Running verification..."
-  yarn check:repo-hygiene
-  yarn check:copy
-  yarn lint
-  yarn typecheck
-  git diff --check "$target_ref..HEAD"
-fi
+git diff --check "$target_ref..HEAD"
+./checks/verify --base "$target_ref"
 
 if [[ "$dry_run" == "1" ]]; then
   echo "Dry run complete. Would push HEAD to $remote $branch."
