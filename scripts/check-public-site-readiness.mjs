@@ -97,16 +97,21 @@ if (!JSON.parse(packageSource).scripts.build.includes('check:public-site')) {
   failures.push('The production build must run check:public-site.')
 }
 
-for (const [page, canonical] of [
-  [home, 'https://slothmoney.app/'],
-  [developers, 'https://slothmoney.app/developers/'],
-  [privacy, 'https://slothmoney.app/privacy/'],
-  [terms, 'https://slothmoney.app/terms/'],
-  [weddingFund, 'https://slothmoney.app/wedding-fund/'],
-  [homePlanner, 'https://slothmoney.app/home-planner/'],
+const icon = 'https://slothmoney.app/assets/images/sloth-money-logo-icon.png'
+const logo = 'https://slothmoney.app/assets/images/sloth%20logo%20black.png'
+
+for (const [page, canonical, image] of [
+  [home, 'https://slothmoney.app/', icon],
+  [developers, 'https://slothmoney.app/developers/', logo],
+  [privacy, 'https://slothmoney.app/privacy/', icon],
+  [terms, 'https://slothmoney.app/terms/', icon],
+  [weddingFund, 'https://slothmoney.app/wedding-fund/', logo],
+  [homePlanner, 'https://slothmoney.app/home-planner/', icon],
 ]) {
   const canonicalTag = `<link rel="canonical" href="${canonical}"`
   requireText(page, canonicalTag, canonical)
+  requireMeta(page, 'property', 'og:image', image, canonical)
+  requireMeta(page, 'name', 'twitter:image', image, canonical)
 
   if (page.split(canonicalTag).length - 1 !== 1) {
     failures.push(`${canonical} must declare exactly one canonical URL.`)
@@ -127,7 +132,6 @@ for (const metadata of [
     twitterDescription:
       'Terms for using Sloth Money, including free beta access, connected accounts and agents, and your consumer rights.',
     url: 'https://slothmoney.app/terms/',
-    image: 'https://slothmoney.app/assets/images/sloth-money-logo-icon.png',
   },
   {
     page: home,
@@ -138,7 +142,6 @@ for (const metadata of [
     twitterDescription:
       'Automated transaction categorisation, budget suggestions, savings goal scenarios, and an Agent API built to take work off your plate.',
     url: 'https://slothmoney.app/',
-    image: 'https://slothmoney.app/assets/images/sloth-money-logo-icon.png',
   },
   {
     page: developers,
@@ -149,7 +152,6 @@ for (const metadata of [
     twitterDescription:
       'Use your own agent to inspect budgets, accounts, and balances, update plans, and categorize Sloth Money transactions.',
     url: 'https://slothmoney.app/developers/',
-    image: 'https://slothmoney.app/assets/images/sloth%20logo%20black.png',
   },
   {
     page: homePlanner,
@@ -160,7 +162,6 @@ for (const metadata of [
     twitterDescription:
       'Explore your deposit timeline, mortgage scenarios, and the costs people miss when planning to own a home.',
     url: 'https://slothmoney.app/home-planner/',
-    image: 'https://slothmoney.app/assets/images/sloth-money-logo-icon.png',
   },
 ]) {
   requireMeta(
@@ -186,13 +187,6 @@ for (const metadata of [
   )
   requireMeta(
     metadata.page,
-    'property',
-    'og:image',
-    metadata.image,
-    metadata.location
-  )
-  requireMeta(
-    metadata.page,
     'name',
     'twitter:card',
     'summary_large_image',
@@ -210,13 +204,6 @@ for (const metadata of [
     'name',
     'twitter:description',
     metadata.twitterDescription,
-    metadata.location
-  )
-  requireMeta(
-    metadata.page,
-    'name',
-    'twitter:image',
-    metadata.image,
     metadata.location
   )
 }
